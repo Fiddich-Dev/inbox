@@ -58,11 +58,18 @@ export async function handleHook(
   const terminal: AppTerminal = target
   const update = (fn: (s: ChatState) => ChatState) => updateState(dir, id, fn, now)
 
+  /** Makes this session the one the terminal runs. False when it already was. */
+  const claim = async () => {
+    const before = await readClaim(dir, terminal.terminal).catch(() => null)
+    if (before?.sessionId === id) return false
+    if (before) await reportEnded(dir, before.sessionId, terminal)
+    await writeClaim(dir, terminal.terminal, { sessionId: id, chat: chat.chat, cwd: input.cwd ?? '', at: now() })
+    return true
+  }
+
   switch (input.hook_event_name) {
     case 'SessionStart': {
-      const before = await readClaim(dir, terminal.terminal).catch(() => null)
-      if (before && before.sessionId !== id) await reportEnded(dir, before.sessionId, terminal)
-      await writeClaim(dir, terminal.terminal, { sessionId: id, chat: chat.chat, cwd: input.cwd ?? '', at: now() })
+      await claim()
       const s = await update(s => {
         const base = input.source === 'clear' ? cleared(s) : s
         // A turn a stop cut off counts as ended.
@@ -73,8 +80,11 @@ export async function handleHook(
       return context('SessionStart', startContext(CHAT, s, input.source))
     }
     case 'UserPromptSubmit': {
+      // A chat that loaded the plugin after its start, as an install or a reload does, ran no SessionStart for it. Its
+      // first prompt claims the terminal and brings the guidance.
+      const isNew = await claim()
       let notes: string[] = []
-      await update(s => {
+      const s = await update(s => {
         const r = notePrompt(CHAT, s, input.prompt ?? '', true)
         notes = r.notes
         const started = turnStarted(r.state, now())
@@ -82,7 +92,8 @@ export async function handleHook(
         return r.sentBy === null ? messageTyped(started, now()) : started
       })
       await report(dir, id, terminal, now)
-      return context('UserPromptSubmit', notes.join('\n\n'))
+      const start = isNew ? startContext(CHAT, s, undefined) : null
+      return context('UserPromptSubmit', [start, ...notes].filter(Boolean).join('\n\n'))
     }
     case 'Stop': {
       await update(s => endedTurn(s, now()))
@@ -91,8 +102,8 @@ export async function handleHook(
     }
     case 'SessionEnd': {
       await reportEnded(dir, id, terminal)
-      const claim = await readClaim(dir, terminal.terminal).catch(() => null)
-      if (claim?.sessionId === id) await removeClaim(dir, terminal.terminal)
+      const held = await readClaim(dir, terminal.terminal).catch(() => null)
+      if (held?.sessionId === id) await removeClaim(dir, terminal.terminal)
       return null
     }
   }

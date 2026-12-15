@@ -79,3 +79,13 @@ test('a tool call with no claimed session says the inbox is not shown', async ()
   const answer = await server.callTool('record', { kind: 'task', ask: 'x' })
   assert.equal(answer.isError, true)
 })
+
+test('a chat that got the plugin after its start claims its terminal at its first prompt', async () => {
+  const first = await hook({ hook_event_name: 'UserPromptSubmit', session_id: 's2', cwd: '/late', prompt: 'Hello' })
+  assert.match(first?.hookSpecificOutput.additionalContext ?? '', new RegExp(CHAT.recordTool))
+  assert.equal((await readClaim(dir(), 't1'))?.sessionId, 's2')
+
+  const second = await hook({ hook_event_name: 'UserPromptSubmit', session_id: 's2', prompt: 'Again' })
+  assert.doesNotMatch(second?.hookSpecificOutput.additionalContext ?? '', new RegExp(CHAT.recordTool))
+  await hook({ hook_event_name: 'SessionEnd', session_id: 's2' })
+})
