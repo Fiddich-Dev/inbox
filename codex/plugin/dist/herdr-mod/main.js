@@ -1,5 +1,5 @@
 // Built by herdr/build.ts with Bun 1.4.4 from herdr/src and core/. Do not edit.
-// Built at 2026-12-10T07:26:20.010Z. 663394 characters follow.
+// Built at 2026-12-15T01:31:24.140Z. 663446 characters follow.
 
 // src/main.ts
 import { View } from "gpui-kit";
@@ -1270,6 +1270,7 @@ function stopText(stop) {
 }
 var SIGN_IN_STEP = {
   "claude-code": "Run /login",
+  "claude-chat": "Run claude /login in a terminal",
   codex: "Sign in to Codex",
   omp: "Run /login"
 };
