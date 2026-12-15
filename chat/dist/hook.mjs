@@ -2667,7 +2667,7 @@ ${text2}`;
 // ../.claude-plugin/plugin.json
 var plugin_default = {
   name: "inbox",
-  version: "0.9.3-fiddich.1",
+  version: "0.9.3-fiddich.2",
   description: "Gathers the questions, tasks, findings and PRs waiting on you in a session",
   author: { name: "Pete Petrash" },
   repository: "https://github.com/petekp/inbox",
@@ -4711,11 +4711,16 @@ async function handleHook(input, env, chat, dir, now = Date.now) {
   if (target?.kind !== "terminal" || !id) return null;
   const terminal = target;
   const update = (fn) => updateState(dir, id, fn, now);
+  const claim = async () => {
+    const before = await readClaim(dir, terminal.terminal).catch(() => null);
+    if (before?.sessionId === id) return false;
+    if (before) await reportEnded(dir, before.sessionId, terminal);
+    await writeClaim(dir, terminal.terminal, { sessionId: id, chat: chat.chat, cwd: input.cwd ?? "", at: now() });
+    return true;
+  };
   switch (input.hook_event_name) {
     case "SessionStart": {
-      const before = await readClaim(dir, terminal.terminal).catch(() => null);
-      if (before && before.sessionId !== id) await reportEnded(dir, before.sessionId, terminal);
-      await writeClaim(dir, terminal.terminal, { sessionId: id, chat: chat.chat, cwd: input.cwd ?? "", at: now() });
+      await claim();
       const s = await update((s2) => {
         const base = input.source === "clear" ? cleared(s2) : s2;
         const settled = base.presence.isTurnRunning ? endedTurn(base, now()) : base;
@@ -4725,15 +4730,17 @@ async function handleHook(input, env, chat, dir, now = Date.now) {
       return context("SessionStart", startContext(CHAT, s, input.source));
     }
     case "UserPromptSubmit": {
+      const isNew = await claim();
       let notes = [];
-      await update((s) => {
-        const r = notePrompt(CHAT, s, input.prompt ?? "", true);
+      const s = await update((s2) => {
+        const r = notePrompt(CHAT, s2, input.prompt ?? "", true);
         notes = r.notes;
         const started = turnStarted(r.state, now());
         return r.sentBy === null ? messageTyped(started, now()) : started;
       });
       await report(dir, id, terminal, now);
-      return context("UserPromptSubmit", notes.join("\n\n"));
+      const start = isNew ? startContext(CHAT, s, void 0) : null;
+      return context("UserPromptSubmit", [start, ...notes].filter(Boolean).join("\n\n"));
     }
     case "Stop": {
       await update((s) => endedTurn(s, now()));
@@ -4742,8 +4749,8 @@ async function handleHook(input, env, chat, dir, now = Date.now) {
     }
     case "SessionEnd": {
       await reportEnded(dir, id, terminal);
-      const claim = await readClaim(dir, terminal.terminal).catch(() => null);
-      if (claim?.sessionId === id) await removeClaim(dir, terminal.terminal);
+      const held = await readClaim(dir, terminal.terminal).catch(() => null);
+      if (held?.sessionId === id) await removeClaim(dir, terminal.terminal);
       return null;
     }
   }

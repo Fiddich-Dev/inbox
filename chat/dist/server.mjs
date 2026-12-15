@@ -3121,7 +3121,7 @@ async function sendToChat(run2, chat, text3, env = process.env) {
 // ../.claude-plugin/plugin.json
 var plugin_default = {
   name: "inbox",
-  version: "0.9.3-fiddich.1",
+  version: "0.9.3-fiddich.2",
   description: "Gathers the questions, tasks, findings and PRs waiting on you in a session",
   author: { name: "Pete Petrash" },
   repository: "https://github.com/petekp/inbox",

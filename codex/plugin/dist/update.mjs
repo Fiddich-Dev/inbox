@@ -7238,7 +7238,7 @@ function herdrOnWrite(env, run2, dir, now, log = herdrLog(dir)) {
           isFetchingPrs: isPrFetchRunning(s),
           turnReadFailedAt: s.turnReadFailedAt,
           hooksTrust: s.hooksTrust,
-          version: "0.9.3-fiddich.1",
+          version: "0.9.3-fiddich.2",
           isNextBuild: existsSync2(join8(dirname3(dirname3(fileURLToPath(import.meta.url))), NEXT_BUILD_MARK))
         },
         s,
