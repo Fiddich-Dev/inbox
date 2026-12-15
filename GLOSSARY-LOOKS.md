@@ -18,6 +18,13 @@ tab. omp runs the extension in `omp/`, which draws the omp panel. The Herdr
 look has no host of its own: a host running in a Herdr app terminal publishes
 its session, and the Herdr app runs the mod in `herdr/`, which draws it.
 
+**Claude chat host**:
+The light host in `chat/` for a herdr-chat chat, whose Claude runs with `-p`,
+where the mod stays off. The plugin's MCP server and command hooks give that
+Claude `record` and `close`, publish its session for the Herdr look and apply
+the look's presses. It runs no inbox model. Its `ClientId` is `claude-chat`,
+and it publishes as `claude-code`. [docs/claude-chat.md](docs/claude-chat.md).
+
 **Published session**:
 The file a host writes for the Herdr look at
 `<app home>/inbox/sessions/<session id>.json`, after each saved change. It

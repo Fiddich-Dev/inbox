@@ -52,6 +52,7 @@ export function stopText(stop: Stop): string {
 /** How the person signs in to the agent of `client`. Claude Code and omp both take `/login` in the chat. */
 const SIGN_IN_STEP: Record<ClientId, string> = {
   'claude-code': 'Run /login',
+  'claude-chat': 'Run claude /login in a terminal',
   codex: 'Sign in to Codex',
   omp: 'Run /login',
 }

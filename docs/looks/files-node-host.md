@@ -5,6 +5,7 @@ Part of [the look map](../looks.md#files).
 | File | Role |
 | --- | --- |
 | `node-host/atomic-write.ts` | Shared Node adapter. Private directory (`0o700`) and file (`0o600`) helpers, atomic temp-write + rename with temp cleanup on failure (`atomicWritePrivateFile`), and `nodePublishFiles`. |
+| `node-host/lock.ts` | Shared Node adapter. `withLock` and `tryWithLock`: a lock on a file path that several processes share, which a lock of a process that ended gives up. Codex's hook, update and MCP server processes use it, and so do the Claude chat host's hook and MCP server. |
 | `node-host/pid.ts` | Shared Node adapter. `isPidRunning`, which checks whether a local OS process is running. |
 | `node-host/herdr-log.ts` | Shared Node adapter. `herdrLog`, writing bounded diagnostics to `herdr.log` in the state folder with private file modes. |
 | `node-host/command-log.ts` | Shared Node adapter. `nodeCommandStore`, `commandsPath` and `removeCommands`, backing Codex and omp session command logs over `core/runtime/command-store.ts`. |

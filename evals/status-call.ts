@@ -72,8 +72,11 @@ function statusText(saved: SessionStatus | null): string {
   ].join('\n')
 }
 
-const HOSTS: Record<ClientId, Host> = { 'claude-code': CLAUDE_CODE, codex: CODEX, omp: OMP }
+/** The hosts that make Status calls. The Claude chat host runs no inbox model. */
+const HOSTS: Partial<Record<ClientId, Host>> = { 'claude-code': CLAUDE_CODE, codex: CODEX, omp: OMP }
 const names = HOSTS[record.host]
+if (!names)
+  throw new Error(`${record.host} makes no Status calls, so ${file} is not a Status call record of this checkout.`)
 const shippedName = names.splitsPlanIntoSubjects ? 'PARTS_STATUS_SYSTEM' : 'STATUS_SYSTEM'
 const isShippedSystem = record.system === hostStatusSystem(names)
 console.log(`Status call: ${record.exchange.kind}, from ${record.host}, at ${when(record.at)}`)

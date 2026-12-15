@@ -91,8 +91,11 @@ export type FeatureId =
   | 'remote-resume'
   | 'scoped-inbox'
 
-/** A host. Terminal and desktop share `claude-code`, since both run the mod. */
-export type ClientId = 'claude-code' | 'codex' | 'omp'
+/**
+ * A host. Terminal and desktop share `claude-code`, since both run the mod. `claude-chat` is a herdr-chat chat's Claude,
+ * which runs with `-p` and gets the inbox from `chat/`. It publishes its sessions as `claude-code`.
+ */
+export type ClientId = 'claude-code' | 'claude-chat' | 'codex' | 'omp'
 
 /**
  * The parity record: how each host supports each feature. `full` means the host does what the shared flow

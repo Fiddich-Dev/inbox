@@ -1,1 +1,49 @@
-{ "modules": ["./register.tsx"] }
+{
+  "modules": ["./register.tsx"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$HERDR_CHAT_HOST\" != 1 ] || exec node \"${CLAUDE_PLUGIN_ROOT}/chat/dist/hook.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$HERDR_CHAT_HOST\" != 1 ] || exec node \"${CLAUDE_PLUGIN_ROOT}/chat/dist/hook.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$HERDR_CHAT_HOST\" != 1 ] || exec node \"${CLAUDE_PLUGIN_ROOT}/chat/dist/hook.mjs\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$HERDR_CHAT_HOST\" != 1 ] || exec node \"${CLAUDE_PLUGIN_ROOT}/chat/dist/hook.mjs\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

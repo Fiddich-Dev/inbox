@@ -17,6 +17,11 @@ omp/dist/
 # Built by herdr/build.ts
 herdr/mods/
 
+# Built by chat/build.mjs
+chat/dist/
+chat/test-dist/
+chat/package-lock.json
+
 # Worktrees Claude Code makes inside the repo, each with its own built files
 .claude/
 

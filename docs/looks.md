@@ -15,7 +15,7 @@ Shared modules are in `core/`. Every host consumes them, directly or through a b
 
 A type-only import may name a type from any layer, since it loads no code. Code in `core/` imports only `core/` and `types/`, type imports included. The Claude Code mod is in `hooks/`: `hooks/register.tsx` wires the engine's events, `hooks/mod/` holds the mod's runtime, and `hooks/pane/` draws the terminal and desktop looks. Codex, omp and the Herdr look never import `hooks/`, and the mod never imports their code. `scripts/structure/imports.mjs` checks these rules. Codex and omp type checking need no generated Claude engine types.
 
-Every source file in `core/`, `hooks/`, `codex/src`, `omp/src`, `herdr/src`, `exact/` and `exact/bridge` needs a row in one of the parts below. Put a file split out of another next to that file's row. The structure check reads the rows in every `docs/looks/files-*.md`.
+Every source file in `core/`, `hooks/`, `codex/src`, `omp/src`, `chat/src`, `herdr/src`, `exact/` and `exact/bridge` needs a row in one of the parts below. Put a file split out of another next to that file's row. The structure check reads the rows in every `docs/looks/files-*.md`.
 
 - [Shared modules](looks/files-shared.md)
 - [Shared modules for the Status](looks/files-shared-status.md)
@@ -32,6 +32,7 @@ Every source file in `core/`, `hooks/`, `codex/src`, `omp/src`, `herdr/src`, `ex
 - [Codex](looks/files-codex.md)
 - [The Codex tab page](looks/files-codex-tab.md)
 - [omp](looks/files-omp.md)
+- [The Claude chat host](looks/files-chat.md)
 - [The Herdr look](looks/files-herdr.md)
 - [How the Herdr look paints](looks/files-herdr-paint.md)
 - [How the Herdr look steps a block's lines](looks/files-herdr-lines.md)
@@ -61,7 +62,7 @@ Change a rule in its owner. Do not change it in a reader.
 
 A difference is on purpose when a look cannot do something or the product decided it. Anything not listed here is drift.
 
-A row that covers a host difference names its feature id in backticks in the first column. `core/domain/clients.ts` is the parity record. `CLIENTS` classifies every feature as `full`, `different` or `unsupported` for each host (`claude-code` for the terminal and desktop looks, `codex`, `omp`). `PUBLISHED_LOOKS` does the same for each look that draws a session a host publishes (`herdr`, plus the private unannounced `exact-web` and `exact-ios` looks). A published look's entry can also be `host`: the publishing host does all of the feature, so the host's own entry says what the person gets. `scripts/check-structure.mjs` fails when a feature that is not `full` or `host` has no row in the table that covers its host or look, and when a row names an id the record lacks. The main table covers `claude-code` and `codex`. The omp table covers `omp`. Each published look has its own table, in the parts named `differences-<look id>`.
+A row that covers a host difference names its feature id in backticks in the first column. `core/domain/clients.ts` is the parity record. `CLIENTS` classifies every feature as `full`, `different` or `unsupported` for each host (`claude-code` for the terminal and desktop looks, `claude-chat` for a herdr-chat chat's Claude, `codex`, `omp`). `PUBLISHED_LOOKS` does the same for each look that draws a session a host publishes (`herdr`, plus the private unannounced `exact-web` and `exact-ios` looks). A published look's entry can also be `host`: the publishing host does all of the feature, so the host's own entry says what the person gets. `scripts/check-structure.mjs` fails when a feature that is not `full` or `host` has no row in the table that covers its host or look, and when a row names an id the record lacks. The main table covers `claude-code` and `codex`. The omp table covers `omp`, and the Claude chat table covers `claude-chat`. Each published look has its own table, in the parts named `differences-<look id>`.
 
 A published look gets its own list, apart from `CLIENTS`, because a `ClientId` names the host that publishes a session: the Herdr publish code, the Status call's hosts and the press messages all read it that way. Exact's web and iOS clients sit in `PUBLISHED_LOOKS` as `exact-web` and `exact-ios` (private / not yet publicly announced), each with its own `core/domain/clients-<id>.ts` and `differences-<id>` parts.
 
@@ -89,6 +90,12 @@ omp draws the terminal's text and handles, with its own keys and a panel it owns
 
 - [The panel and its keys](looks/differences-omp-panel.md)
 - [How omp runs](looks/differences-omp-host.md)
+
+### Claude chat
+
+A herdr-chat chat runs Claude with `-p`, where the mod stays off. The plugin's MCP server and hooks in `chat/` give that Claude the `record` and `close` tools and apply the presses the Herdr look writes, with no inbox model. This table compares it with the terminal. The structure check reads the parts whose file names start with `differences-claude-chat` as this table.
+
+- [The Claude chat host](looks/differences-claude-chat.md)
 
 ### Herdr
 

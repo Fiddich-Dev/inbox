@@ -1,4 +1,5 @@
 import type { Client, ClientId, LookTable, PublishedLookId } from './client-features'
+import { CLAUDE_CHAT } from './clients-claude-chat'
 import { CLAUDE_CODE } from './clients-claude-code'
 import { CODEX } from './clients-codex'
 import { EXACT_IOS } from './clients-exact-ios'
@@ -9,6 +10,7 @@ import { OMP } from './clients-omp'
 /** The parity record. Each client's table is in its own `core/domain/clients-<host>.ts`; `Client` in `core/domain/client-features.ts` gives the rules for an entry. */
 export const CLIENTS: Record<ClientId, Client> = {
   'claude-code': CLAUDE_CODE,
+  'claude-chat': CLAUDE_CHAT,
   codex: CODEX,
   omp: OMP,
 }

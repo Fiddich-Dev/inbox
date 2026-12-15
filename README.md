@@ -14,16 +14,14 @@ https://github.com/user-attachments/assets/a493119c-4d8b-46e0-a18a-bd0ecf041b6b
 
 ## Install
 
-If you're like me, just paste a link to this Github repo to your agent and ask it to install.
-
-If you want to do things the old way, proceed...
+This is Fiddich-Dev's fork of [petekp/inbox](https://github.com/petekp/inbox). It adds the inbox to Claude chats in herdr-chat, in a light form: see [docs/claude-chat.md](docs/claude-chat.md).
 
 ### Claude Code
 
 In a Claude Code session in the terminal, type:
 
 ```
-/plugin install inbox --marketplace petekp/inbox
+/plugin install inbox --marketplace Fiddich-Dev/inbox
 ```
 
 Answer `y` to add the marketplace, then choose a scope. It starts working in
@@ -39,7 +37,7 @@ To install from the Claude desktop app instead, open a Code session:
 1. Click **+** beside the prompt, then **Plugins**, then **Manage plugins**.
 2. On the Plugins page, click **Add** at the top right, then **Add
    marketplace**, then **Add from a repository**.
-3. Type `petekp/inbox`, pick **inbox / petekp** from the list, and click
+3. Type `Fiddich-Dev/inbox`, pick **inbox / Fiddich-Dev** from the list, and click
    **Sync**.
 4. On Inbox, click **Add to this computer**, then **Continue** when the app
    asks about a plugin that runs code.
@@ -77,7 +75,7 @@ inbox in local Code sessions.
 ### Codex
 
 ```sh
-codex plugin marketplace add petekp/inbox
+codex plugin marketplace add Fiddich-Dev/inbox
 codex plugin add inbox@inbox
 ```
 
@@ -103,7 +101,7 @@ command from inside the app.
 ### omp
 
 ```sh
-omp plugin marketplace add petekp/inbox
+omp plugin marketplace add Fiddich-Dev/inbox
 omp plugin install inbox@inbox-omp
 ```
 

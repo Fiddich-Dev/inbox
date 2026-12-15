@@ -8,9 +8,10 @@ const esbuild = require('esbuild')
 /**
  * The tool lists each host registers. The mod registers `agentTools(CLAUDE_CODE)` and its `tool.describe` hook gives
  * `close` the guidance (hooks/register.tsx). The Codex server lists `TOOLS`. omp registers `agentTools(OMP)`
- * (omp/src/host.ts), which imports omp's packages, so its list is built here from the same call.
+ * (omp/src/host.ts), which imports omp's packages, so its list is built here from the same call. The Claude chat
+ * host's MCP server lists `TOOLS` (chat/src/server.ts).
  */
-const ENTRY = `
+const BASE_ENTRY = `
 import { agentTools } from './core/runtime/tools'
 import { CLAUDE_CODE, guidedCloseDescription, MAX_TOOL_DESCRIPTION } from './core/domain/model-text'
 import { TOOLS } from './codex/src/server-tools'
@@ -24,10 +25,20 @@ export const limit = MAX_TOOL_DESCRIPTION
 export const hosts = { 'Claude Code': claude, Codex: TOOLS, omp: agentTools(OMP) }
 `
 const HOST_FILES = ['codex/src/server-tools.ts', 'omp/src/texts.ts']
+/** The Claude chat host's list, when the checkout has it. */
+const CHAT_ENTRY = `
+import { TOOLS as CHAT_TOOLS } from './chat/src/server'
+hosts['Claude chat'] = CHAT_TOOLS
+`
 
 async function registered(root) {
   const { outputFiles } = await esbuild.build({
-    stdin: { contents: ENTRY, resolveDir: root, loader: 'ts', sourcefile: 'tool-descriptions-entry.ts' },
+    stdin: {
+      contents: BASE_ENTRY + (existsSync(join(root, 'chat/src/server.ts')) ? CHAT_ENTRY : ''),
+      resolveDir: root,
+      loader: 'ts',
+      sourcefile: 'tool-descriptions-entry.ts',
+    },
     bundle: true,
     write: false,
     format: 'esm',

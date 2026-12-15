@@ -15,6 +15,7 @@ node_modules
 
 # The Codex plugin's test bundles; its plugin/dist bundles are committed
 codex/test-dist/
+chat/test-dist/
 
 # The Herdr app's own type files that herdr/herdr-types.ts copies in
 herdr/.herdr-types/

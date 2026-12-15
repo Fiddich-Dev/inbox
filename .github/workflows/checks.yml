@@ -65,11 +65,14 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             codex/package-lock.json
-      # The structure and exports checks load TypeScript and esbuild from codex/node_modules.
+            chat/package-lock.json
+      # The structure and exports checks load TypeScript and esbuild from codex/node_modules, and read chat/'s files
+      # with its Node types.
       - name: install tools
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm --prefix codex ci --ignore-scripts --no-audit --no-fund
+          npm --prefix chat ci --ignore-scripts --no-audit --no-fund
       - name: install Claude Code
         run: npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
       - name: prettier
@@ -119,6 +122,28 @@ jobs:
         run: npm --prefix codex run --silent types
       - name: codex tests
         run: npm --prefix codex test --silent
+
+  chat:
+    name: Claude chat host
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: chat/package-lock.json
+      - name: install tools
+        run: npm --prefix chat ci --ignore-scripts --no-audit --no-fund
+      - name: chat bundles
+        run: npm --prefix chat run --silent "$BUNDLE_SCRIPT"
+      - name: chat types
+        run: npm --prefix chat run --silent types
+      - name: chat tests
+        run: npm --prefix chat test --silent
 
   omp:
     name: omp

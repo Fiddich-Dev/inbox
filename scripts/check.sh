@@ -11,7 +11,7 @@
 # schemas, with scripts/build-tool-inputs.mjs, that no Codex server test waits on ticks, with
 # scripts/check-tick-waits.mjs, its types with tsc, and its tests with
 # `claude plugin test`. Then the Codex plugin in codex/, the omp extension in
-# omp/, the Herdr look in herdr/ (each built into the working tree), the Exact
+# omp/, the Claude chat host in chat/, the Herdr look in herdr/ (each built into the working tree), the Exact
 # client tests in exact/tests, and, when the Herdr app is installed, a load of
 # the built Herdr mod in the app's own runtime with `herdr-app check`. Then a short fixed-seed fuzz run of the Herdr
 # look, the omp panel and the shared row stepper, with scripts/fuzz.sh. Last, on a branch other than next or
@@ -132,6 +132,16 @@ else
     check "omp build" npm --prefix "$DIR/omp" run --silent build
     check "omp types" npm --prefix "$DIR/omp" run --silent types
     check "omp tests" bun test --cwd "$DIR/omp" tests
+fi
+
+# The Claude chat host in chat/: its bundles build, its types and its tests. Its tools come from its own package.json.
+if [ -d "$DIR/chat/node_modules" ]; then
+    check "chat build" npm --prefix "$DIR/chat" run --silent build
+    check "chat types" npm --prefix "$DIR/chat" run --silent types
+    check "chat tests" npm --prefix "$DIR/chat" test --silent
+else
+    echo "  x chat: not checked. Install its tools once: npm --prefix $DIR/chat ci"
+    status=1
 fi
 
 # The Herdr look in herdr/: its mod builds, its types and its tests, which load the built mod. Its types check against

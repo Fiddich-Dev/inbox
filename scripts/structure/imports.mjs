@@ -140,6 +140,11 @@ export function checkImports(root, errors) {
   const herdr = `${rootDir}herdr${sep}`
   const exact = `${rootDir}exact${sep}`
   const sharedTests = `${rootDir}tests${sep}`
+  const chat = `${rootDir}chat${sep}`
+  const chatFiles = [
+    ...(existsSync(join(root, 'chat/src')) ? sourceFiles(root, 'chat/src') : []),
+    ...(existsSync(join(root, 'chat/tests')) ? sourceFiles(root, 'chat/tests') : []),
+  ]
   const ompFiles = [
     ...(existsSync(join(root, 'omp/src')) ? sourceFiles(root, 'omp/src') : []),
     ...(existsSync(join(root, 'omp/tests')) ? sourceFiles(root, 'omp/tests') : []),
@@ -171,6 +176,7 @@ export function checkImports(root, errors) {
     ...sourceFiles(root, 'codex/src'),
     ...sourceFiles(root, 'codex/tests'),
     ...ompFiles,
+    ...chatFiles,
     ...herdrFiles,
     ...exactFiles,
   ]
@@ -194,11 +200,13 @@ export function checkImports(root, errors) {
             ? 'mod'
             : ompFiles.includes(path)
               ? 'omp'
-              : herdrFiles.includes(path)
-                ? 'herdr'
-                : exactFiles.includes(path)
-                  ? 'exact'
-                  : 'codex'
+              : chatFiles.includes(path)
+                ? 'chat'
+                : herdrFiles.includes(path)
+                  ? 'herdr'
+                  : exactFiles.includes(path)
+                    ? 'exact'
+                    : 'codex'
     const queue = files.map(path => ({ path, mode: modeOf(path), layer: layerOf(path) }))
     const visited = new Set()
     while (queue.length) {
@@ -245,6 +253,7 @@ export function checkImports(root, errors) {
           if (
             target?.startsWith(codex) ||
             target?.startsWith(omp) ||
+            target?.startsWith(chat) ||
             target?.startsWith(herdr) ||
             target?.startsWith(exact) ||
             target?.startsWith(nodeHost)
@@ -261,6 +270,19 @@ export function checkImports(root, errors) {
             errors.push(`${relative} imports '${from}'. Only omp's tests import the shared session test.`)
           if (from.startsWith('@oh-my-pi/') && relative !== 'omp/src/host.ts')
             errors.push(`${relative} imports '${from}'. Only omp/src/host.ts imports omp's packages.`)
+        } else if (mode === 'chat') {
+          if (
+            target?.startsWith(hooks) ||
+            target?.startsWith(codex) ||
+            target?.startsWith(omp) ||
+            target?.startsWith(herdr) ||
+            target?.startsWith(exact)
+          )
+            errors.push(
+              `${relative} imports '${from}'. The Claude chat host imports only core/, node-host/ and types/ of the inbox's code.`,
+            )
+          if (target?.startsWith(sharedTests) && !relative.startsWith('chat/tests/'))
+            errors.push(`${relative} imports '${from}'. Only the chat host's tests import the shared session test.`)
         } else if (mode === 'herdr') {
           if (target?.startsWith(hooks))
             errors.push(

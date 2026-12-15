@@ -51,6 +51,7 @@ jobs:
       - name: install tools
         run: |
           npm --prefix codex ci --ignore-scripts --no-audit --no-fund
+          npm --prefix chat ci --ignore-scripts --no-audit --no-fund
           bun install --cwd omp --frozen-lockfile --ignore-scripts
           bun install --cwd herdr --frozen-lockfile --ignore-scripts
       - name: build

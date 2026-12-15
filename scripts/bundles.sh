@@ -1,6 +1,6 @@
 #!/bin/sh
 # The built bundles: the files Git tracks in the folders the builds write, codex/plugin/dist (codex/build.mjs), omp/dist
-# (omp/build.ts) and herdr/mods/inbox (herdr/build.ts, which also writes codex/plugin/dist/herdr-mod and
+# (omp/build.ts), chat/dist (chat/build.mjs) and herdr/mods/inbox (herdr/build.ts, which also writes codex/plugin/dist/herdr-mod and
 # omp/dist/herdr-mod). An install runs no build, so next and main commit them. A pull request carries source only: after
 # each push to next, .github/workflows/bundles.yml rebuilds them and commits any change, with scripts/bundle-bot.sh.
 # A commit whose message holds [skip ci] starts no workflow, so its bundles wait for the next push.
@@ -19,7 +19,7 @@
 set -eu
 
 DIR=$(CDPATH='' cd "$(dirname "$0")/.." && pwd -P)
-BUNDLE_DIRS='codex/plugin/dist omp/dist herdr/mods/inbox'
+BUNDLE_DIRS='codex/plugin/dist omp/dist herdr/mods/inbox chat/dist'
 
 cd "$DIR"
 
@@ -28,6 +28,7 @@ build)
     npm --prefix "$DIR/codex" run --silent build
     npm --prefix "$DIR/omp" run --silent build
     npm --prefix "$DIR/herdr" run --silent build
+    npm --prefix "$DIR/chat" run --silent build
     ;;
 check)
     # The builds' --check compares the bundle files on disk, so a local build would hide a stale committed bundle.
@@ -41,6 +42,7 @@ check)
     npm --prefix "$DIR/codex" run --silent check || status=1
     npm --prefix "$DIR/omp" run --silent check || status=1
     npm --prefix "$DIR/herdr" run --silent check || status=1
+    npm --prefix "$DIR/chat" run --silent check || status=1
     exit "$status"
     ;;
 source-only)
@@ -62,8 +64,10 @@ source-only)
     fi
     ;;
 restore)
+    # A bundle folder HEAD does not hold yet, as on a branch that adds one, has nothing to put back.
+    held=$(for dir in $BUNDLE_DIRS; do if git cat-file -e "HEAD:$dir" 2>/dev/null; then echo "$dir"; fi; done)
     # shellcheck disable=SC2086
-    git restore --source=HEAD --staged --worktree -- $BUNDLE_DIRS
+    [ -z "$held" ] || git restore --source=HEAD --staged --worktree -- $held
     ;;
 dirs)
     echo "$BUNDLE_DIRS"

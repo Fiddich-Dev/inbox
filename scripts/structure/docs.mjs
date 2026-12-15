@@ -99,6 +99,7 @@ export function checkLookMap(root, errors) {
       'node-host',
       'codex/src',
       'omp/src',
+      'chat/src',
       'herdr/src',
       'exact',
       'exact/bridge',

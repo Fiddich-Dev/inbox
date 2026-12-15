@@ -1,0 +1,17 @@
+{
+  "name": "inbox-claude-chat",
+  "private": true,
+  "type": "module",
+  "description": "Builds the inbox host for a Claude chat in herdr-chat into ./dist from ./src and the shared modules in ../core",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check",
+    "test": "node build.mjs --tests && node --test \"test-dist/*.spec.mjs\"",
+    "types": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@types/node": "24.19.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}
